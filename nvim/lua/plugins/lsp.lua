@@ -8,7 +8,6 @@ return {
       { "antosha417/nvim-lsp-file-operations", config = true },
     },
     config = function()
-      local lspconfig = require("lspconfig")
       local cmp_nvim_lsp = require("cmp_nvim_lsp")
       local keymap = vim.keymap
 
@@ -42,17 +41,22 @@ return {
         vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = "" })
       end
 
-      -- Configure LSP servers
+      -- Configure LSP servers using the new vim.lsp.config API
 
       -- TypeScript/JavaScript
-      lspconfig.ts_ls.setup({
+      vim.lsp.config.ts_ls = {
+        cmd = { "typescript-language-server", "--stdio" },
+        filetypes = { "typescript", "typescriptreact", "javascript", "javascriptreact" },
+        root_markers = { "package.json", "tsconfig.json", "jsconfig.json" },
         on_attach = on_attach,
         capabilities = capabilities,
-        filetypes = { "typescript", "typescriptreact", "javascript", "javascriptreact" },
-      })
+      }
 
       -- Python
-      lspconfig.pyright.setup({
+      vim.lsp.config.pyright = {
+        cmd = { "pyright-langserver", "--stdio" },
+        filetypes = { "python" },
+        root_markers = { "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "pyrightconfig.json" },
         on_attach = on_attach,
         capabilities = capabilities,
         settings = {
@@ -64,23 +68,31 @@ return {
             },
           },
         },
-      })
+      }
 
       -- Elixir
-      lspconfig.elixirls.setup({
+      vim.lsp.config.elixirls = {
+        cmd = { "elixir-ls" },
+        filetypes = { "elixir", "eelixir", "heex", "surface" },
+        root_markers = { "mix.exs" },
         on_attach = on_attach,
         capabilities = capabilities,
-        cmd = { "elixir-ls" },
-      })
+      }
 
       -- GDScript (Godot)
-      lspconfig.gdscript.setup({
+      vim.lsp.config.gdscript = {
+        cmd = { "nc", "localhost", "6005" },
+        filetypes = { "gd", "gdscript", "gdscript3" },
+        root_markers = { "project.godot" },
         on_attach = on_attach,
         capabilities = capabilities,
-      })
+      }
 
       -- Lua (for nvim config editing)
-      lspconfig.lua_ls.setup({
+      vim.lsp.config.lua_ls = {
+        cmd = { "lua-language-server" },
+        filetypes = { "lua" },
+        root_markers = { ".luarc.json", ".luarc.jsonc", ".luacheckrc", ".stylua.toml", "stylua.toml", "selene.toml", "selene.yml" },
         on_attach = on_attach,
         capabilities = capabilities,
         settings = {
@@ -96,7 +108,10 @@ return {
             },
           },
         },
-      })
+      }
+
+      -- Enable LSP servers
+      vim.lsp.enable({ "ts_ls", "pyright", "elixirls", "gdscript", "lua_ls" })
     end,
   },
 
